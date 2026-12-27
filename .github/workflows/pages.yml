@@ -24,6 +24,7 @@ jobs:
       - run: |
           mkdir -p _site
           cp index.html _site/index.html
+          [ -f nagayev.jpg ] && cp nagayev.jpg _site/nagayev.jpg
           [ -f .nojekyll ] && cp .nojekyll _site/.nojekyll
       - uses: actions/upload-pages-artifact@v3
         with:
