@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Негры — Палка и База</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+  html, body { height: 100%; }
+  body {
+    font-family: "Segoe UI", Tahoma, sans-serif;
+    background: linear-gradient(180deg, #1a1208, #2b1d0e 40%, #1a1208);
+    color: #f0e6d2;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  h1, h2 { font-weight: 800; letter-spacing: .5px; }
+  button {
+    cursor: pointer; border: none; border-radius: 8px;
+    background: #4a3520; color: #f0e6d2; padding: 8px 10px;
+    font-size: 13px; transition: transform .08s, background .15s;
+  }
+  button:hover:not(:disabled) { background: #5c4327; }
+  button:active:not(:disabled) { transform: scale(.96); }
+  button:disabled { opacity: .45; cursor: default; }
+
+  /* ===== Верхняя панель ===== */
+  .topbar {
+    position: sticky; top: 0; z-index: 50;
+    display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+    padding: 10px 16px;
+    background: rgba(10, 7, 3, .92);
+    border-bottom: 2px solid #4a3520;
+  }
+  .topbar .poe { font-size: 26px; font-weight: 900; color: #c9a15f; }
+  .topbar .poe small { font-size: 13px; color: #8a7a5a; font-weight: 600; }
+  .topbar .stat { font-size: 13px; color: #bfae8e; }
+  .bonus-badge {
+    background: #7a1f1f; color: #ffd9c9; border-radius: 8px;
+    padding: 4px 10px; font-weight: 800; font-size: 13px;
+    animation: pulse 1s infinite;
+  }
+  @keyframes pulse { 50% { opacity: .7; } }
+
+  /* ===== Конвейер ===== */
+  .conveyor-zone { padding: 18px 16px 8px; }
+  .belt {
+    position: relative; height: 110px; overflow: hidden;
+    border: 3px solid #555; border-radius: 10px;
+    background:
+      repeating-linear-gradient(90deg, #3a3a3a 0 26px, #2e2e2e 26px 52px);
+    box-shadow: inset 0 8px 18px rgba(0,0,0,.5);
+  }
+  .belt.skin-gold { border-color: #b8933a; background: repeating-linear-gradient(90deg, #4d4426 0 26px, #3d341e 26px 52px); }
+  .belt.skin-blood { border-color: #7a1f1f; background: repeating-linear-gradient(90deg, #3a2020 0 26px, #2e1a1a 26px 52px); }
+  .belt-label { text-align: center; color: #8a7a5a; font-size: 12px; margin-top: 6px; }
+
+  /* Палки */
+  .stick-skin {
+    display: inline-block; width: 46px; height: 7px; border-radius: 4px;
+    transform: rotate(-30deg); transform-origin: left center;
+  }
+  .stick-skin.skin-wood { background: linear-gradient(90deg, #6b4a26, #a0713d); }
+  .stick-skin.skin-gold { background: linear-gradient(90deg, #b8933a, #e8c14f); }
+  .stick-skin.skin-demon { background: linear-gradient(90deg, #5a1f1f, #b32121); }
+  #cursorStick {
+    position: fixed; z-index: 60; pointer-events: none; display: none;
+  }
+
+  .neg {
+    position: absolute; bottom: 8px; left: -80px;
+    width: 64px; text-align: center; cursor: pointer;
+    transition: filter .05s;
+  }
+  .neg .body { font-size: 40px; line-height: 48px; }
+  .neg.hit { filter: brightness(2) saturate(0); }
+  .neg.dead { animation: fly .35s forwards; }
+  @keyframes fly { to { transform: translateY(-60px) rotate(180deg); opacity: 0; } }
+  .hpbar {
+    width: 56px; height: 5px; margin: 0 auto 2px;
+    background: #222; border-radius: 3px; overflow: hidden;
+  }
+  .hpbar > div { height: 100%; background: linear-gradient(90deg, #b33, #e70); width: 100%; }
+  .neg .hpnum {
+    font-size: 12px; font-weight: 900; color: #ffe0a8;
+    text-shadow: 0 0 3px #000, 0 0 3px #000;
+    margin: 1px 0 2px;
+  }
+  .neg .dmg {
+    position: absolute; top: -4px; left: 50%;
+    font-weight: 900; font-size: 13px; color: #ffd27f;
+    text-shadow: 0 0 4px #000; pointer-events: none;
+    animation: rise .7s forwards;
+  }
+  @keyframes rise { to { transform: translateY(-24px); opacity: 0; } }
+
+  /* ===== База (центр) ===== */
+  .base-zone { padding: 22px 16px; display: flex; flex-direction: column; gap: 18px; max-width: 1000px; margin: 0 auto; }
+  .base-panel {
+    background: linear-gradient(180deg, #33261a, #241a10);
+    border: 3px solid #5a4627; border-radius: 14px;
+    padding: 18px; text-align: center;
+  }
+  .base-panel h2 { color: #c9a15f; margin-bottom: 4px; }
+  .base-panel .sub { color: #8a7a5a; font-size: 13px; margin-bottom: 12px; }
+
+  /* Портрет Нагаева */
+  .portrait {
+    width: 150px; height: 150px; margin: 8px auto;
+    border-radius: 12px; position: relative;
+    background: radial-gradient(circle at 50% 30%, #4a5a75, #2a3445 70%, #1c2430);
+    border: 4px solid #3a2c18;
+    cursor: pointer; overflow: hidden;
+    box-shadow: 0 6px 20px rgba(0,0,0,.5);
+    transition: transform .1s;
+  }
+  .portrait:active { transform: scale(.97); }
+  /* Лысый Нагаев */
+  .portrait .head {
+    position: absolute; top: 14px; left: 50%; transform: translateX(-50%);
+    width: 76px; height: 92px;
+    background: radial-gradient(circle at 50% 35%, #f2c79c, #e0a878);
+    border-radius: 44% 44% 40% 40%;
+    box-shadow: inset -6px -4px 10px rgba(0,0,0,.15);
+  }
+  .portrait .eye {
+    position: absolute; top: 38%; width: 9px; height: 7px;
+    background: #2a2a2a; border-radius: 50%;
+  }
+  .portrait .eye.l { left: 24%; }
+  .portrait .eye.r { right: 24%; }
+  .portrait .nose {
+    position: absolute; top: 47%; left: 50%; transform: translateX(-50%);
+    width: 5px; height: 14px; background: #d99a66; border-radius: 3px;
+  }
+  .portrait .mouth {
+    position: absolute; top: 72%; left: 50%; transform: translateX(-50%);
+    width: 20px; height: 3px; background: #8a5a3a; border-radius: 3px;
+  }
+  .portrait .suit {
+    position: absolute; bottom: 0; left: 50%; transform: translateX(-50%);
+    width: 100px; height: 26px;
+    background: #2a3445;
+    border-radius: 8px 8px 0 0;
+  }
+  .bj-btn { margin-top: 10px; max-width: 260px; }
+  .rebirth-btn { margin-top: 6px; max-width: 260px; background: #5a1f1f; }
+  .rebirth-btn:hover:not(:disabled) { background: #7a2e2e; }
+  .rebirth-btn.ready { animation: pulse 1.2s infinite; background: #8a2e2e; }
+  .bj-btn.bj-cd { opacity: .55; cursor: default; }
+  .portrait .plaque {
+    position: absolute; bottom: 0; width: 100%;
+    background: rgba(0,0,0,.55); color: #ffd98f;
+    font-size: 11px; font-weight: 700; padding: 3px 0;
+  }
+  .portrait.frame-gold { border-color: #d4af37; box-shadow: 0 0 18px #d4af3766; }
+  .portrait.frame-wood { border-color: #8b5a2b; }
+  .portrait.cd { cursor: default; filter: grayscale(.4); }
+  .portrait .cooldown {
+    position: absolute; inset: 0; display: none;
+    align-items: center; justify-content: center;
+    background: rgba(0,0,0,.55); color: #ffd98f;
+    font-size: 34px; font-weight: 900;
+  }
+  .portrait.cd .cooldown { display: flex; }
+
+  /* Ряды апгрейдов */
+  .upg-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+  .card {
+    background: #2a2015; border: 2px solid #4a3a22; border-radius: 12px;
+    padding: 14px; text-align: left;
+  }
+  .card h3 { color: #e0c088; font-size: 15px; margin-bottom: 6px; }
+  .card .info { color: #a89878; font-size: 12.5px; line-height: 1.5; margin-bottom: 10px; }
+  .card .info b { color: #f0e6d2; }
+  .buy { width: 100%; background: #6b4a1f; font-weight: 700; padding: 10px; }
+  .buy:hover:not(:disabled) { background: #8a5f28; }
+
+  /* Рабы */
+  .slaves-row { font-size: 24px; text-align: center; margin: 4px 0 10px; min-height: 30px; word-break: break-all; }
+  .slaves-row .slave { position: relative; display: inline-block; margin: 0 2px; }
+  .slaves-row .slave .hat {
+    position: absolute; top: -9px; left: 50%; transform: translateX(-50%);
+    font-size: 15px; line-height: 1;
+  }
+  .slaves-row .more { color: #a89878; font-size: 16px; }
+
+  /* Секция автоматизации */
+  .auto-card { border-color: #7a1f1f; }
+  .switch { display: flex; align-items: center; gap: 8px; }
+  .toggle {
+    width: 52px; height: 28px; border-radius: 14px; background: #3a2c18;
+    position: relative; cursor: pointer; border: 2px solid #5a4627;
+  }
+  .toggle .knob {
+    position: absolute; top: 3px; left: 3px;
+    width: 18px; height: 18px; border-radius: 50%;
+    background: #8a7a5a; transition: left .2s, background .2s;
+  }
+  .toggle.on .knob { left: 27px; background: #e7a13f; }
+  .toggle.on { border-color: #e7a13f; }
+
+  /* Магазин косметики */
+  .shop-zone { max-width: 1000px; margin: 0 auto; padding: 0 16px 40px; }
+  .shop-btn { display: block; margin: 0 auto; font-size: 16px; padding: 12px 26px; background: #33261a; border: 2px solid #5a4627; }
+  .shop-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; margin-top: 16px; }
+  .cos-item {
+    background: #241a10; border: 2px solid #4a3a22; border-radius: 12px; padding: 12px;
+  }
+  .cos-item.active { border-color: #e7a13f; }
+  .cos-item h4 { color: #e0c088; }
+  .cos-item .desc { color: #a89878; font-size: 12px; margin: 6px 0 10px; }
+  .cos-item button { width: 100%; }
+
+  footer { text-align: center; color: #6a5a40; font-size: 12px; padding: 12px; }
+  .reset-btn { background: none; color: #6a5a40; font-size: 12px; }
+  .toast {
+    position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+    background: #4a3520; border: 2px solid #c9a15f; border-radius: 10px;
+    padding: 10px 18px; color: #f0e6d2; font-weight: 700; z-index: 99;
+    opacity: 0; transition: opacity .3s; pointer-events: none;
+  }
+  .toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="poe" id="poeCount">💩 0 <small>говна</small></div>
+  <div class="stat" id="statDps">⚔ DPS: 0</div>
+  <div class="stat" id="statClick">🪵 Урон палки: 10</div>
+  <div class="stat" style="display:flex;align-items:center"><span id="stickIcon" class="stick-skin skin-wood"></span></div>
+  <div class="stat" id="statHp">☠ HP негра: 25</div>
+  <div class="stat" id="statBeaten">☠ Избито: 0</div>
+  <div class="stat" id="statReborn">🔄 Перерождений: 0</div>
+  <div id="bonusSlot"></div>
+</div>
+
+<!-- Конвейер -->
+<div class="conveyor-zone">
+  <div class="belt" id="belt">
+    <div id="cursorStick" class="stick-skin skin-wood"></div>
+    <div class="belt-label" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#666;pointer-events:none" id="beltHint">
+      Негры едут на конвейере — бей их!
+    </div>
+  </div>
+  <div class="belt-label">🏭 Конвейер негров: клик по негру = удар палкой</div>
+</div>
+
+<!-- База -->
+<div class="base-zone">
+  <div class="base-panel">
+    <h2>🏰 БАЗА — уровень <span id="baseLvl">1</span></h2>
+    <div class="sub">Множитель говна: ×<span id="baseMult">1.0</span></div>
+
+    <div class="portrait" id="portrait" title="Въеби Нагаеву — Бонус: ×2 говно на 30 секунд">
+      <div class="head">
+        <div class="eye l"></div>
+        <div class="eye r"></div>
+        <div class="nose"></div>
+        <div class="mouth"></div>
+        <div class="suit"></div>
+      </div>
+      <div class="plaque"> Nagayev — Центр базы</div>
+      <div class="cooldown" id="puCooldown"></div>
+    </div>
+    <button class="buy bj-btn" id="bjBtn">👅 Обоссать Нагаева</button>
+    <button class="buy rebirth-btn" id="rebirthBtn">🔄 Перерождение</button>
+
+    <div class="sub" style="margin-top:6px">🪓 Рабы (<span id="slaveCount">1</span>) — избиют негров автоматически</div>
+    <div class="slaves-row" id="slavesRow"></div>
+  </div>
+
+  <div class="upg-grid">
+    <div class="card">
+      <h3>🪵 Палка — ур. <span id="stickLvl">1</span></h3>
+      <div class="info">Урон палки: <b id="stickDmg">10</b><br>Служебная палка для личного избиения.</div>
+      <button class="buy" id="buyStick">Улучшить палку</button>
+    </div>
+    <div class="card">
+      <h3>👨🏿‍🦼 Негра-раб — ур. <span id="slaveLvl">1</span></h3>
+      <div class="info">Сила раба: <b id="slaveDmg">4</b>/сек за каждого<br>Рабы themselves бьют своих.</div>
+      <button class="buy" id="buySlaveLvl">Улучшить раба</button>
+    </div>
+    <div class="card">
+      <h3>➕ Нанять раба</h3>
+      <div class="info">Каждый раб сам бьёт негров на конвейере.<br>Автоматизация избиений.</div>
+      <button class="buy" id="buySlave">Набрать (+1 раб)</button>
+    </div>
+    <div class="card auto-card">
+      <h3>🤖 Автоматизация</h3>
+      <div class="info">Рабы бьют негров на конвейере.<br>Выключи — бей сам палкой.</div>
+      <div class="switch">
+        <div class="toggle" id="autoToggle"><div class="knob"></div></div>
+        <span id="autoLabel">вкл</span>
+      </div>
+    </div>
+    <div class="card">
+      <h3>🏰 База — ур. <span id="baseLvl2">1</span></h3>
+      <div class="info">Каждый уровень базы: <b>+50%</b> ко всему говну.<br>В центре — портрет Нагаева.</div>
+      <button class="buy" id="buyBase">Прокачать базу</button>
+    </div>
+  </div>
+</div>
+
+<!-- Косметика -->
+<div class="shop-zone">
+  <button class="shop-btn" id="shopToggle">🛍 Магазин косметики</button>
+  <div class="shop-grid" id="shopGrid" hidden>
+    <div class="cos-item" data-kind="stick">
+      <h4>🪵 Скины палки</h4>
+      <div class="desc">Меняет цвет палки. Только для понтов.</div>
+      <button class="buy" data-cos="stick:wood">Деревянная — надета</button>
+      <button class="buy" data-cos="stick:gold">Золотая — 25K</button>
+      <button class="buy" data-cos="stick:demon">Демоническая — 1M</button>
+    </div>
+    <div class="cos-item" data-kind="hat">
+      <h4>🎩 Шляпа рабу</h4>
+      <div class="desc">Аристократический стиль работы.</div>
+      <button class="buy" data-cos="hat:none">Без шляпы</button>
+      <button class="buy" data-cos="hat:top">Цилиндр — 5K</button>
+      <button class="buy" data-cos="hat:crown">Корона — 500K</button>
+    </div>
+    <div class="cos-item" data-kind="frame">
+      <h4>🖼 Рама портрета</h4>
+      <div class="desc">Для портрета Нагаева в центре базы.</div>
+      <button class="buy" data-cos="frame:none">Обычная рама</button>
+      <button class="buy" data-cos="frame:wood">Дубовая — 100K</button>
+      <button class="buy" data-cos="frame:gold">Золотая — 2M</button>
+    </div>
+    <div class="cos-item" data-kind="belt">
+      <h4>🏭 Скин конвейера</h4>
+      <div class="desc">Лента для негров.</div>
+      <button class="buy" data-cos="belt:grey">Серая — надета</button>
+      <button class="buy" data-cos="belt:gold">Золотая — 10K</button>
+      <button class="buy" data-cos="belt:blood">Кровавая — 2M</button>
+    </div>
+  </div>
+</div>
+
+<footer>
+  💩 Кликер «Негры» · автосохранение
+  <button class="reset-btn" id="resetBtn">сбросить прогресс</button>
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+
+/* ============================ СОСТОЯНИЕ ============================ */
+const DEF = {
+  poe: 0, stickLvl: 1, slaveLvl: 1, slaves: 1,
+  baseLvl: 1, auto: true, beaten: 0, rebirths: 0,
+  cos: { stick: "wood", hat: "none", frame: "none", belt: "grey" },
+};
+let S = load();
+
+function load() {
+  try {
+    const j = JSON.parse(localStorage.getItem("negri-v1"));
+    if (j) return Object.assign(structuredClone(DEF), j);
+  } catch (e) {}
+  return structuredClone(DEF);
+}
+function save() { localStorage.setItem("negri-v1", JSON.stringify(S)); }
+
+/* ============================ ФОРМУЛЫ ============================ */
+const rebirthMult = () => 1 + 0.5 * S.rebirths;
+const stickDmg = () => S.stickLvl * 10 * rebirthMult();
+const slaveDmg = () => S.slaveLvl * 4 * rebirthMult();
+const dps = () => S.slaves * slaveDmg();
+const baseMult = () => 1 + 0.5 * (S.baseLvl - 1);
+const tier = () => Math.floor(S.beaten / 5);
+const negHp = () => Math.round(25 * (1 + 0.25 * (S.baseLvl - 1)) * Math.pow(1.12, tier()));
+const reward = (hp) => Math.max(1, Math.round(hp * baseMult() * (bonusActive() ? 2 : 1)));
+
+const costStick = () => Math.round(40 * Math.pow(1.55, S.stickLvl - 1));
+const costSlaveLvl = () => Math.round(70 * Math.pow(1.55, S.slaveLvl - 1));
+const costSlave = () => Math.round(50 * Math.pow(1.65, S.slaves - 1));
+const costBase = () => Math.round(400 * Math.pow(2.2, S.baseLvl - 1));
+const rebirthNeed = () => 150 * (S.rebirths + 1); // 150, 300, 450...
+
+const COS_PRICE = { "stick:gold": 25000, "stick:demon": 1000000, "hat:top": 5000, "hat:crown": 500000, "frame:wood": 100000, "frame:gold": 2000000, "belt:gold": 10000 };
+
+/* Бонус Нагаева */
+let bonusEnd = 0, cdEnd = 0, bjCd = 0;
+const bonusActive = () => Date.now() < bonusEnd;
+const BJ_PHRASES = [
+  "👅 Нагаев: «Спасибо, братан…»",
+  "👅 Нагаев: «Ну ты и патриот»",
+  "👅 Нагаев: «Хорош, друг. Кросовер!»",
+  "👅 Нагаев: «Запишем в историю»",
+  "👅 Нагаев: «Наливай ещё»",
+];
+
+/* ============================ DOM ============================ */
+const $ = (id) => document.getElementById(id);
+const belt = $("belt");
+
+/* ============================ КОНВЕЙЕР ============================ */
+let negs = [];          // { id, x, hp, maxHp, el }
+let negId = 0;
+let spawnAcc = 0;
+const SPAWN_MS = 900;
+let lastT = performance.now();
+
+function spawnNeg() {
+  const el = document.createElement("div");
+  el.className = "neg";
+  el.innerHTML = `<div class="hpbar"><div></div></div><div class="hpnum"></div><div class="body">👨🏿</div>`;
+  el.addEventListener("pointerdown", (ev) => {
+    ev.preventDefault();
+    const n = negs.find(n => n.el === el);
+    if (n) hitNeg(n, stickDmg(), true);
+  });
+  belt.appendChild(el);
+  el.querySelector(".hpnum").textContent = negHp();
+  const hp = negHp();
+  const n = { id: ++negId, x: -70, hp, maxHp: hp, el };
+  negs.push(n);
+  if (negs.length > 12) { const old = negs.shift(); old.el.remove(); }
+}
+
+function hitNeg(n, dmg, byPlayer) {
+  n.hp -= dmg;
+  n.el.classList.add("hit");
+  setTimeout(() => n.el.classList.remove("hit"), 90);
+  showDmg(n.el, dmg);
+  n.el.querySelector(".hpnum").textContent = Math.max(0, Math.ceil(n.hp));
+  if (n.hp <= 0) {
+    n.el.classList.add("dead");
+    S.beaten++;
+    S.poe += reward(n.maxHp);
+    setTimeout(() => n.el.remove(), 360);
+    negs = negs.filter(x => x.el !== n.el);
+  }
+}
+
+function showDmg(el, dmg) {
+  const d = document.createElement("div");
+  d.className = "dmg";
+  d.textContent = "-" + fmt(dmg);
+  d.style.left = (20 + Math.random() * 30) + "px";
+  el.appendChild(d);
+  setTimeout(() => d.remove(), 700);
+}
+
+/* Рабы бьют негров автоматически: цель — негр с наименьшим HP */
+let autoAcc = 0;
+function slaveAttack(dt) {
+  if (!S.auto || negs.length === 0) return;
+  autoAcc += dps() * (dt / 1000);
+  if (autoAcc < 1) return;
+  // цель: негр с наименьшим HP (при равенстве — самый левый)
+  const target = [...negs].sort((a, b) => a.hp - b.hp || a.x - b.x)[0];
+  const dmg = Math.min(autoAcc, target.hp); // не перекрываем урон
+  hitNeg(target, dmg, false);
+  autoAcc -= dmg;
+}
+
+function moveNegs(dt) {
+  const speed = 50; // px/sec
+  for (const n of negs) {
+    n.x += (speed * dt) / 1000;
+    n.el.style.left = n.x + "px";
+    if (n.x > belt.clientWidth + 60 && n.el.parentElement) { // уехал — улетел
+      n.el.remove();
+    }
+  }
+  // удалившиеся
+  negs = negs.filter(n => n.el.parentElement);
+  // спавн
+  spawnAcc += dt;
+  while (spawnAcc >= SPAWN_MS) { spawnAcc -= SPAWN_MS; if (negs.length < 12) spawnNeg(); }
+}
+
+/* ============================ ПОНТАНУЮ ПЕРИОД ============================ */
+setInterval(() => {
+  const now = performance.now();
+  const dt = Math.min(100, now - lastT);
+  lastT = now;
+  moveNegs(dt);
+  slaveAttack(dt);
+  renderTop();
+}, 50);
+
+/* ============================ UI ============================ */
+function renderTop() {
+  $("poeCount").firstChild.nodeValue = "💩 " + fmt(S.poe) + " ";
+  $("statDps").textContent = "⚔ DPS: " + fmt(Math.round(dps()));
+  $("statClick").textContent = "🪵 Урон палки: " + fmt(stickDmg());
+  $("statBeaten").textContent = "☠ Избито: " + fmt(S.beaten);
+  $("statHp").textContent = "☠ HP негра: " + fmt(negHp());
+  $("statReborn").textContent = "🔄 Перерождений: " + S.rebirths + " (урон ×" + rebirthMult().toFixed(1) + ")";
+  // перерождение
+  const rb = $("rebirthBtn");
+  const need = rebirthNeed();
+  if (S.beaten >= need) {
+    rb.classList.add("ready");
+    rb.textContent = "🔄 ПЕРЕРОЖДЕНИЕ! Убито " + fmt(S.beaten) + " → урон ×" + (1 + 0.5 * (S.rebirths + 1)).toFixed(1);
+  } else {
+    rb.classList.remove("ready");
+    rb.textContent = "🔄 Перерождение — " + fmt(S.beaten) + "/" + fmt(need) + " убитых";
+  }
+  // боссать
+  const bj = $("bjBtn");
+  if (bjCd > Date.now()) {
+    bj.classList.add("bj-cd");
+    bj.textContent = "👅 Нагаев ещё не допил прошлую порцию… (" + Math.ceil((bjCd - Date.now()) / 1000) + "с)";
+  } else {
+    bj.classList.remove("bj-cd");
+    bj.textContent = "👅 Обоссать Нагаева";
+  }
+
+  const slot = $("bonusSlot");
+  if (bonusActive()) {
+    slot.innerHTML = `<span class="bonus-badge">🇷🇺 БОНУС НАГАЕВА ×2 — ${Math.ceil((bonusEnd - Date.now()) / 1000)}с</span>`;
+  } else if (slot.firstChild) slot.innerHTML = "";
+  if (Date.now() < cdEnd) {
+    $("portrait").classList.add("cd");
+    $("puCooldown").textContent = Math.ceil((cdEnd - Date.now()) / 1000);
+  } else {
+    $("portrait").classList.remove("cd");
+  }
+  // цены кнопок
+  $("buyStick").textContent = `Улучшить палку — 💩 ${fmt(costStick())}`;
+  $("buyStick").disabled = S.poe < costStick();
+  $("buySlaveLvl").textContent = `Улучшить раба — 💩 ${fmt(costSlaveLvl())}`;
+  $("buySlaveLvl").disabled = S.poe < costSlaveLvl();
+  $("buySlave").textContent = `Набрать (+1 раб) — 💩 ${fmt(costSlave())}`;
+  $("buySlave").disabled = S.poe < costSlave();
+  $("buyBase").textContent = `Прокачать базу — 💩 ${fmt(costBase())}`;
+  $("buyBase").disabled = S.poe < costBase();
+}
+
+function renderBase() {
+  $("baseLvl").textContent = S.baseLvl;
+  $("baseLvl2").textContent = S.baseLvl;
+  $("baseMult").textContent = (baseMult() * (bonusActive() ? 2 : 1)).toFixed(1);
+  $("slaveLvl").textContent = S.slaveLvl;
+  $("slaveDmg").textContent = slaveDmg();
+  $("stickLvl").textContent = S.stickLvl;
+  $("stickDmg").textContent = stickDmg();
+  $("slaveCount").textContent = S.slaves;
+  const hat = S.cos.hat === "top" ? "🎩" : S.cos.hat === "crown" ? "👑" : "";
+  const count = Math.min(S.slaves, 24);
+  let slavesHtml = "";
+  for (let i = 0; i < count; i++) {
+    slavesHtml += `<span class="slave">🧍🏿${hat ? `<span class="hat">${hat}</span>` : ""}</span>`;
+  }
+  $("slavesRow").innerHTML = slavesHtml + (S.slaves > count ? `<span class="more"> +${S.slaves - count}</span>` : "");
+  // скин палки: курсорная палка и иконка
+  const skinClass = "stick-skin skin-" + S.cos.stick;
+  $("cursorStick").className = skinClass;
+  $("stickIcon").className = skinClass;
+  $("autoToggle").classList.toggle("on", S.auto);
+  $("autoLabel").textContent = S.auto ? "вкл" : "выкл";
+  // рама портрета
+  const p = $("portrait");
+  p.classList.toggle("frame-gold", S.cos.frame === "gold");
+  p.classList.toggle("frame-wood", S.cos.frame === "wood");
+  // конвейер
+  const b = $("belt");
+  b.classList.toggle("skin-gold", S.cos.belt === "gold");
+  b.classList.toggle("skin-blood", S.cos.belt === "blood");
+  // магазин
+  document.querySelectorAll(".cos-item").forEach(item => {
+    item.querySelectorAll("button[data-cos]").forEach(btn => {
+      const [kind, val] = btn.dataset.cos.split(":");
+      const owned = S.cos[kind] === val;
+      const price = COS_PRICE[`${kind}:${val}`];
+      btn.textContent = owned ? "✅ надето" : price ? `${btnLabel(btn, kind)} — 💩 ${fmt(price)}` : btnLabel(btn, kind);
+      btn.disabled = !owned && price && S.poe < price;
+    });
+  });
+}
+
+function btnLabel(btn) { return btn.dataset.label || btn.textContent; }
+function initShopLabels() {
+  document.querySelectorAll(".cos-item button[data-cos]").forEach(btn => {
+    btn.dataset.label = btn.textContent.replace(/ — .*$/, "");
+  });
+}
+
+/* ============================ КЛИКИ ============================ */
+$("buyStick").onclick = () => { if (S.poe >= costStick()) { S.poe -= costStick(); S.stickLvl++; renderBase(); save(); } };
+$("buySlaveLvl").onclick = () => { if (S.poe >= costSlaveLvl()) { S.poe -= costSlaveLvl(); S.slaveLvl++; renderBase(); save(); } };
+$("buySlave").onclick = () => { if (S.poe >= costSlave()) { S.poe -= costSlave(); S.slaves++; renderBase(); save(); } };
+$("buyBase").onclick = () => { if (S.poe >= costBase()) { S.poe -= costBase(); S.baseLvl++; toast("🏰 База прокачана! Негры злее, говно жирнее"); renderBase(); save(); } };
+$("autoToggle").onclick = () => { S.auto = !S.auto; renderBase(); save(); };
+
+$("portrait").onclick = () => {
+  if (Date.now() < cdEnd) return;
+  bonusEnd = Date.now() + 30000;
+  cdEnd = Date.now() + 90000;
+  toast("🇷🇺 Бонус Нагаева! ×2 говно на 30 секунд");
+};
+
+$("shopToggle").onclick = () => { $("shopGrid").hidden = !$("shopGrid").hidden; };
+
+document.querySelectorAll(".cos-item button[data-cos]").forEach(btn => {
+  btn.onclick = () => {
+    const [kind, val] = btn.dataset.cos.split(":");
+    const price = COS_PRICE[`${kind}:${val}`];
+    if (S.cos[kind] === val) return;
+    if (price && S.poe < price) return;
+    if (price) S.poe -= price;
+    S.cos[kind] = val;
+    toast("🛍 Косметика наета: " + val);
+    renderBase(); save();
+  };
+});
+
+$("resetBtn").onclick = () => {
+  if (confirm("Сбросить весь прогресс?")) {
+    localStorage.removeItem("negri-v1");
+    S = structuredClone(DEF);
+    negs.forEach(n => n.el.remove()); negs = [];
+    initShopLabels(); renderBase(); save();
+    toast("🧹 Всё с нуля");
+  }
+};
+
+/* ============================ УТИЛИТЫ ============================ */
+function fmt(n) {
+  const abs = Math.abs(n);
+  if (abs < 10000) return String(Math.round(n));
+  const units = [[1e15, "Кв"], [1e12, "Тр"], [1e9, "Млр"], [1e6, "Млн"], [1e3, "К"]];
+  for (const [v, u] of units) if (abs >= v) return (n / v).toFixed(abs >= v * 100 ? 0 : 1) + " " + u;
+  return String(Math.round(n));
+}
+
+let toastTimer;
+function toast(msg) {
+  const t = $("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove("show"), 2500);
+}
+
+$("rebirthBtn").onclick = () => {
+  if (S.beaten < rebirthNeed()) return;
+  if (!confirm("🔄 Перерождение?\n\nСбросится: говно, палка, рабы, база.\nСчётчик убитых сохраняется.\nСледующий порог: " + fmt(150 * (S.rebirths + 2)) + " убитых.\nВзамен — permanent +50% урона по неграм.")) return;
+  S.rebirths++;
+  S.poe = 0; S.stickLvl = 1; S.slaveLvl = 1; S.slaves = 1; S.baseLvl = 1;
+  negs.forEach(n => n.el.remove());
+  negs = [];
+  autoAcc = 0;
+  renderBase();
+  toast("🔄 Перерождение! Урон по неграм ×" + rebirthMult().toFixed(1));
+  save();
+};
+
+$("bjBtn").onclick = () => {
+  if (bjCd > Date.now()) return;
+  bonusEnd = Date.now() + 20000;      // ×2 говно на 20 секунд
+  bjCd = Date.now() + 25000;           // кулдаун
+  const phrase = BJ_PHRASES[Math.floor(Math.random() * BJ_PHRASES.length)];
+  toast(phrase + "  ×2 говно на 20 секунд");
+};
+
+/* Курсорная палка: видна над конвейером */
+$("belt").addEventListener("pointermove", (ev) => {
+  const cs = $("cursorStick");
+  cs.style.display = "block";
+  cs.style.left = (ev.clientX + 4) + "px";
+  cs.style.top = (ev.clientY - 2) + "px";
+});
+$("belt").addEventListener("pointerleave", () => { $("cursorStick").style.display = "none"; });
+
+/* ============================ СТАРТ ============================ */
+initShopLabels();
+renderBase();
+renderTop();
+setInterval(save, 5000);
+</script>
+</body>
+</html>
