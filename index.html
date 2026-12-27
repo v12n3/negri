@@ -377,6 +377,11 @@ const negHpBase = () => Math.round(25 * (1 + 0.25 * (S.baseLvl - 1)) * Math.pow(
 // HP растёт с убитыми — но сбрасывается при перерождении
 const negHp = () => Math.round(negHpBase() * (1 + 0.05 * (S.beaten - S.beatenAtRebirth)));
 const reward = (hp) => Math.max(1, Math.round(hp * baseMult() * (bonusActive() ? 2 : 1)));
+// Бонус Нагеева ×2 урон
+const dmgMult = () => dmgBonusActive() ? 2 : 1;
+const stickDmgEff = () => stickDmg() * dmgMult();
+const slaveDmgEff = () => slaveDmg() * dmgMult();
+const dpsEff = () => dps() * dmgMult();
 
 const costStick = () => Math.round(40 * Math.pow(1.55, S.stickLvl - 1));
 const costSlaveLvl = () => Math.round(70 * Math.pow(1.55, S.slaveLvl - 1));
@@ -386,9 +391,11 @@ const rebirthNeed = () => 150 * (S.rebirths + 1); // 150, 300, 450...
 
 const COS_PRICE = { "stick:gold": 25000, "stick:demon": 1000000, "hat:top": 5000, "hat:crown": 500000, "frame:wood": 100000, "frame:gold": 2000000, "belt:gold": 10000 };
 
-/* Бонус Нагеева */
+/* Бонусы Нагеева */
 let bonusEnd = 0, cdEnd = 0, bjCd = 0;
-const bonusActive = () => Date.now() < bonusEnd;
+let dmgBonusEnd = 0, dmgCd = 0;
+const bonusActive = () => Date.now() < bonusEnd;       // ×2 говно
+const dmgBonusActive = () => Date.now() < dmgBonusEnd; // ×2 урон
 const BJ_PHRASES = [
   "👅 Нагеев: «Спасибо, братан…»",
   "👅 Нагеев: «Ну ты и патриот»",
@@ -415,7 +422,7 @@ function spawnNeg() {
   el.addEventListener("pointerdown", (ev) => {
     ev.preventDefault();
     const n = negs.find(n => n.el === el);
-    if (n) hitNeg(n, stickDmg(), true);
+    if (n) hitNeg(n, stickDmgEff(), true);
   });
   belt.appendChild(el);
   el.querySelector(".hpnum").textContent = negHp();
@@ -453,7 +460,7 @@ function showDmg(el, dmg) {
 let autoAcc = 0;
 function slaveAttack(dt) {
   if (!S.auto || negs.length === 0) return;
-  autoAcc += dps() * (dt / 1000);
+  autoAcc += dpsEff() * (dt / 1000);
   if (autoAcc < 1) return;
   // цель: негр с наименьшим HP (при равенстве — самый левый)
   const target = [...negs].sort((a, b) => a.hp - b.hp || a.x - b.x)[0];
