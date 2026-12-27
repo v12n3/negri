@@ -148,6 +148,9 @@
   .rebirth-btn:hover:not(:disabled) { background: #7a2e2e; }
   .rebirth-btn.ready { animation: pulse 1.2s infinite; background: #8a2e2e; }
   .bj-btn.bj-cd { opacity: .55; cursor: default; }
+  .water-btn { margin-top: 6px; max-width: 260px; background: #1f3a5a; }
+  .water-btn:hover:not(:disabled) { background: #2e5480; }
+  .water-btn.disabled { opacity: .55; cursor: default; }
   .portrait .plaque {
     position: absolute; bottom: 0; width: 100%;
     background: rgba(0,0,0,.55); color: #ffd98f;
@@ -253,7 +256,7 @@
     <h2>🏰 БАЗА — уровень <span id="baseLvl">1</span></h2>
     <div class="sub">Множитель говна: ×<span id="baseMult">1.0</span></div>
 
-    <div class="portrait" id="portrait" title="Въеби Нагееву — Бонус: ×2 говно на 30 секунд">
+    <div class="portrait" id="portrait" title="Въеби Нагеева — Бонус: ×2 урон по неграм на 30 секунд">
       <div class="head">
         <div class="eye l"></div>
         <div class="eye r"></div>
@@ -266,6 +269,7 @@
     </div>
     <button class="buy bj-btn" id="bjBtn">👅 Обоссать Нагеева</button>
     <button class="buy rebirth-btn" id="rebirthBtn">🔄 Перерождение</button>
+    <button class="buy water-btn" id="waterBtn">💧 Вода — 💩 2500</button>
 
     <div class="sub" style="margin-top:6px">🪓 Рабы (<span id="slaveCount">1</span>) — избиют негров автоматически</div>
     <div class="slaves-row" id="slavesRow"></div>
@@ -372,17 +376,17 @@ const stickDmg = () => S.stickLvl * 10 * rebirthMult();
 const slaveDmg = () => S.slaveLvl * 4 * rebirthMult();
 const dps = () => S.slaves * slaveDmg();
 const baseMult = () => 1 + 0.5 * (S.baseLvl - 1);
-const tier = () => Math.floor(S.beaten / 5);
-const negHpBase = () => Math.round(25 * (1 + 0.25 * (S.baseLvl - 1)) * Math.pow(1.12, tier()));
-// HP растёт с убитыми — но сбрасывается при перерождении
-const negHp = () => Math.round(negHpBase() * (1 + 0.05 * (S.beaten - S.beatenAtRebirth)));
-const reward = (hp) => Math.max(1, Math.round(hp * baseMult() * (bonusActive() ? 2 : 1)));
+const tier = () => Math.floor(sinceRebirth() / 5);
+const negHpBase = () => Math.round(25 * (1 + 0.25 * (S.baseLvl - 1)) * Math.pow(1.07, tier()));
+// HP растёт с убитыми после перерождения — при перерождении сбрасывается к начальному
+const negHp = () => Math.round(negHpBase() * (1 + 0.03 * sinceRebirth()));
+const reward = (hp) => Math.max(1, Math.round(hp * baseMult() * (moneyActive() ? 2 : 1)));
 // Бонус Нагеева ×2 урон
-const dmgMult = () => dmgBonusActive() ? 2 : 1;
-const stickDmgEff = () => stickDmg() * dmgMult();
-const slaveDmgEff = () => slaveDmg() * dmgMult();
-const dpsEff = () => dps() * dmgMult();
+const stickDmgEff = () => stickDmg() * (dmgActive() ? 2 : 1);
+const slaveDmgEff = () => slaveDmg() * (dmgActive() ? 2 : 1);
+const dpsEff = () => dps() * (dmgActive() ? 2 : 1);
 
+const sinceRebirth = () => S.beaten - S.beatenAtRebirth;
 const costStick = () => Math.round(40 * Math.pow(1.55, S.stickLvl - 1));
 const costSlaveLvl = () => Math.round(70 * Math.pow(1.55, S.slaveLvl - 1));
 const costSlave = () => Math.round(50 * Math.pow(1.65, S.slaves - 1));
@@ -391,11 +395,13 @@ const rebirthNeed = () => 150 * (S.rebirths + 1); // 150, 300, 450...
 
 const COS_PRICE = { "stick:gold": 25000, "stick:demon": 1000000, "hat:top": 5000, "hat:crown": 500000, "frame:wood": 100000, "frame:gold": 2000000, "belt:gold": 10000 };
 
-/* Бонусы Нагеева */
-let bonusEnd = 0, cdEnd = 0, bjCd = 0;
-let dmgBonusEnd = 0, dmgCd = 0;
-const bonusActive = () => Date.now() < bonusEnd;       // ×2 говно
-const dmgBonusActive = () => Date.now() < dmgBonusEnd; // ×2 урон
+/* Баффы Нагеева и вода */
+let moneyEnd = 0, dmgEnd = 0;        // длительность баффов
+let moneyCd = 0, dmgCd = 0;           // кулдауны (60с)
+let waterEnd = 0, waterCd = 0;        // вода: стоп конвейера 10с, кд 30с
+const moneyActive = () => Date.now() < moneyEnd;       // ×2 говно
+const dmgActive = () => Date.now() < dmgEnd;           // ×2 урон
+const waterActive = () => Date.now() < waterEnd;       // конвейер стоит
 const BJ_PHRASES = [
   "👅 Нагеев: «Спасибо, братан…»",
   "👅 Нагеев: «Ну ты и патриот»",
@@ -470,6 +476,7 @@ function slaveAttack(dt) {
 }
 
 function moveNegs(dt) {
+  if (waterActive()) return; // вода — конвейер стоит
   const speed = 50; // px/sec
   for (const n of negs) {
     n.x += (speed * dt) / 1000;
@@ -515,21 +522,36 @@ function renderTop() {
   }
   // боссать
   const bj = $("bjBtn");
-  if (bjCd > Date.now()) {
+  if (moneyCd > Date.now()) {
     bj.classList.add("bj-cd");
-    bj.textContent = "👅 Нагеев ещё не допил прошлую порцию… (" + Math.ceil((bjCd - Date.now()) / 1000) + "с)";
+    bj.textContent = "👅 Нагеев ещё не допил прошлую порцию… (" + Math.ceil((moneyCd - Date.now()) / 1000) + "с)";
   } else {
     bj.classList.remove("bj-cd");
     bj.textContent = "👅 Обоссать Нагеева";
   }
+  // вода
+  const wb = $("waterBtn");
+  if (waterActive()) {
+    wb.classList.add("disabled");
+    wb.textContent = "💧 Конвейер стоит (" + Math.ceil((waterEnd - Date.now()) / 1000) + "с)";
+  } else if (waterCd > Date.now()) {
+    wb.classList.add("disabled");
+    wb.textContent = "💧 Вода — кулдаун (" + Math.ceil((waterCd - Date.now()) / 1000) + "с)";
+  } else {
+    wb.classList.remove("disabled");
+    wb.textContent = "💧 Вода — 💩 2500 (стоп конвейера 10с)";
+    wb.disabled = S.poe < 2500;
+  }
 
   const slot = $("bonusSlot");
-  if (bonusActive()) {
-    slot.innerHTML = `<span class="bonus-badge">🇷🇺 БОНУС НАГЕЕВА ×2 — ${Math.ceil((bonusEnd - Date.now()) / 1000)}с</span>`;
+  if (moneyActive()) {
+    slot.innerHTML = `<span class="bonus-badge">👅 ×2 говно — ${Math.ceil((moneyEnd - Date.now()) / 1000)}с</span>`;
+  } else if (dmgActive()) {
+    slot.innerHTML = `<span class="bonus-badge">🖼 ×2 урон — ${Math.ceil((dmgEnd - Date.now()) / 1000)}с</span>`;
   } else if (slot.firstChild) slot.innerHTML = "";
-  if (Date.now() < cdEnd) {
+  if (dmgCd > Date.now()) {
     $("portrait").classList.add("cd");
-    $("puCooldown").textContent = Math.ceil((cdEnd - Date.now()) / 1000);
+    $("puCooldown").textContent = Math.ceil((dmgCd - Date.now()) / 1000);
   } else {
     $("portrait").classList.remove("cd");
   }
@@ -547,7 +569,7 @@ function renderTop() {
 function renderBase() {
   $("baseLvl").textContent = S.baseLvl;
   $("baseLvl2").textContent = S.baseLvl;
-  $("baseMult").textContent = (baseMult() * (bonusActive() ? 2 : 1)).toFixed(1);
+  $("baseMult").textContent = (baseMult() * (moneyActive() ? 2 : 1)).toFixed(1);
   $("slaveLvl").textContent = S.slaveLvl;
   $("slaveDmg").textContent = slaveDmg();
   $("stickLvl").textContent = S.stickLvl;
@@ -601,10 +623,10 @@ $("buyBase").onclick = () => { if (S.poe >= costBase()) { S.poe -= costBase(); S
 $("autoToggle").onclick = () => { S.auto = !S.auto; renderBase(); save(); };
 
 $("portrait").onclick = () => {
-  if (Date.now() < cdEnd) return;
-  bonusEnd = Date.now() + 30000;
-  cdEnd = Date.now() + 90000;
-  toast("🇷🇺 Бонус Нагеева! ×2 говно на 30 секунд");
+  if (dmgCd > Date.now()) return;
+  dmgEnd = Date.now() + 30000;   // ×2 урон на 30 секунд
+  dmgCd = Date.now() + 60000;    // кулдаун 60 секунд
+  toast("🖼 Нагеев нагажеван! ×2 урон по неграм на 30 секунд");
 };
 
 $("shopToggle").onclick = () => { $("shopGrid").hidden = !$("shopGrid").hidden; };
@@ -665,11 +687,21 @@ $("rebirthBtn").onclick = () => {
 };
 
 $("bjBtn").onclick = () => {
-  if (bjCd > Date.now()) return;
-  bonusEnd = Date.now() + 20000;      // ×2 говно на 20 секунд
-  bjCd = Date.now() + 25000;           // кулдаун
+  if (moneyCd > Date.now()) return;
+  moneyEnd = Date.now() + 20000;      // ×2 говно на 20 секунд
+  moneyCd = Date.now() + 60000;       // кулдаун 60 секунд
   const phrase = BJ_PHRASES[Math.floor(Math.random() * BJ_PHRASES.length)];
   toast(phrase + "  ×2 говно на 20 секунд");
+};
+
+$("waterBtn").onclick = () => {
+  if (waterCd > Date.now()) return;
+  if (S.poe < 2500) return;
+  S.poe -= 2500;
+  waterEnd = Date.now() + 10000;       // конвейер стоит 10 секунд
+  waterCd = Date.now() + 30000;        // кулдаун 30 секунд
+  toast("💧 Вода! Конвейер встал на 10 секунд");
+  renderBase(); save();
 };
 
 /* Курсорная палка: видна над конвейером */
