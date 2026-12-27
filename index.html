@@ -115,33 +115,10 @@
     transition: transform .1s;
   }
   .portrait:active { transform: scale(.97); }
-  /* Лысый Нагеев */
-  .portrait .head {
-    position: absolute; top: 14px; left: 50%; transform: translateX(-50%);
-    width: 76px; height: 92px;
-    background: radial-gradient(circle at 50% 35%, #f2c79c, #e0a878);
-    border-radius: 44% 44% 40% 40%;
-    box-shadow: inset -6px -4px 10px rgba(0,0,0,.15);
-  }
-  .portrait .eye {
-    position: absolute; top: 38%; width: 9px; height: 7px;
-    background: #2a2a2a; border-radius: 50%;
-  }
-  .portrait .eye.l { left: 24%; }
-  .portrait .eye.r { right: 24%; }
-  .portrait .nose {
-    position: absolute; top: 47%; left: 50%; transform: translateX(-50%);
-    width: 5px; height: 14px; background: #d99a66; border-radius: 3px;
-  }
-  .portrait .mouth {
-    position: absolute; top: 72%; left: 50%; transform: translateX(-50%);
-    width: 20px; height: 3px; background: #8a5a3a; border-radius: 3px;
-  }
-  .portrait .suit {
-    position: absolute; bottom: 0; left: 50%; transform: translateX(-50%);
-    width: 100px; height: 26px;
-    background: #2a3445;
-    border-radius: 8px 8px 0 0;
+  /* Портрет — фотография Нагеева */
+  .portrait img {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    object-fit: cover;
   }
   .bj-btn { margin-top: 10px; max-width: 260px; }
   .rebirth-btn { margin-top: 6px; max-width: 260px; background: #5a1f1f; }
@@ -257,13 +234,7 @@
     <div class="sub">Множитель говна: ×<span id="baseMult">1.0</span></div>
 
     <div class="portrait" id="portrait" title="Въеби Нагеева — Бонус: ×2 урон по неграм на 30 секунд">
-      <div class="head">
-        <div class="eye l"></div>
-        <div class="eye r"></div>
-        <div class="nose"></div>
-        <div class="mouth"></div>
-        <div class="suit"></div>
-      </div>
+      <img src="nagayev.jpg" alt="Нагеев">
       <div class="plaque"> Nagayev — Центр базы</div>
       <div class="cooldown" id="puCooldown"></div>
     </div>
