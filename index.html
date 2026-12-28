@@ -51,6 +51,8 @@
   .p2only { display: none !important; }
   body.mode2 .p2only { display: revert !important; }
   body.mode2 .p2only.flexrow { display: flex !important; }
+  /* видят только часть 1 */
+  body.mode2 .p1only { display: none !important; }
 
   /* ===== Верхняя панель ===== */
   .topbar {
@@ -101,6 +103,14 @@
   #cursorStick {
     position: fixed; z-index: 60; pointer-events: none; display: none;
   }
+  /* курсор-щётка (часть 2) */
+  #cursorStick.cursor-brush {
+    width: auto; height: auto; background: none;
+    font-size: 26px; line-height: 1; transform: rotate(-30deg);
+    transform-origin: left center;
+  }
+  #cursorStick.cursor-brush.skin-gold { filter: sepia(1) saturate(4) hue-rotate(5deg); }
+  #cursorStick.cursor-brush.skin-demon { filter: hue-rotate(-70deg) saturate(2.5); }
   .brush-icon { font-size: 16px; }
   .brush-icon.skin-gold { filter: sepia(1) saturate(4) hue-rotate(5deg); }
   .brush-icon.skin-demon { filter: hue-rotate(-70deg) saturate(2.5); }
@@ -261,6 +271,12 @@
   .cos-item .desc { color: #a89878; font-size: 12px; margin: 6px 0 10px; }
   .cos-item button { width: 100%; }
 
+  .menu-btn {
+    margin-left: auto; background: #33261a;
+    border: 2px solid #5a4627; font-weight: 700;
+  }
+  .menu-btn:hover:not(:disabled) { background: #4a3a22; }
+
   footer { text-align: center; color: #6a5a40; font-size: 12px; padding: 12px; }
   .reset-btn { background: none; color: #6a5a40; font-size: 12px; }
   .toast {
@@ -301,15 +317,16 @@
 <div class="topbar">
   <div class="poe" id="poeCount">💩 0 <small>говна</small></div>
   <div class="stat" id="statDps">⚔ DPS: 0</div>
-  <div class="stat" id="statClick">🪵 Урон палки: 10</div>
+  <div class="stat p1only" id="statClick">🪵 Урон палки: 10</div>
   <div class="stat p2only" id="statBrush">🖌 Щётка: 15 (пробитие 1)</div>
   <div class="stat" style="display:flex;align-items:center"><span id="stickIcon" class="stick-skin skin-wood"></span></div>
-  <div class="stat" id="statHp">☠ HP негра: 25</div>
+  <div class="stat p1only" id="statHp">☠ HP негра: 25</div>
   <div class="stat" id="statBeaten">☠ Избито: 0</div>
   <div class="stat" id="statReborn">🔄 Перерождений: 0</div>
   <div class="stat p2only" id="statSquad">👨🏼 Отряд: 0</div>
   <div class="stat p2only" id="statSent">🚚 На СВО: 0</div>
   <div id="bonusSlot"></div>
+  <button class="menu-btn" id="menuBtn" title="Вернуться в главное меню">🏠 Меню</button>
 </div>
 
 <!-- Конвейер -->
@@ -388,37 +405,37 @@
     </div>
 
     <!-- ===== Часть 2 ===== -->
-    <div class="card">
+    <div class="card p2only">
       <h3>🖌 Щётка — ур. <span id="brushDmgLvl">1</span></h3>
       <div class="info">Урон щётки: <b id="brushDmgVal">15</b><br>Отбеливает негров 👨🏿 → 👨🏼.</div>
       <button class="buy" id="buyBrushDmg">Улучшить урон щётки</button>
     </div>
-    <div class="card">
+    <div class="card p2only">
       <h3>🧼 Пробитие щётки — ур. <span id="brushPierceLvl">1</span></h3>
       <div class="info">Пробитие: <b id="brushPierceVal">1</b> из 7<br>Чистит загрязнение до этого уровня включительно. Не пробивает — не дамажит!</div>
       <button class="buy" id="buyBrushPierce">Улучшить пробитие</button>
     </div>
-    <div class="card turret-card">
+    <div class="card p2only turret-card">
       <h3>🚿 Водо-турель (+1) — <span id="turretsCount">0</span> шт.</h3>
       <div class="info">Турель сама отбеливает одного негра в секунду.<br>Урон: <b id="turretDmgVal">8</b> · Пробитие: <b id="turretPierceVal">1</b></div>
       <button class="buy" id="buyTurret">Купить турель</button>
     </div>
-    <div class="card turret-card">
+    <div class="card p2only turret-card">
       <h3>💦 Урон турелей — ур. <span id="turretDmgLvl">1</span></h3>
       <div class="info">Урон каждой турели: <b id="turretDmgVal2">8</b></div>
       <button class="buy" id="buyTurretDmg">Улучшить урон турелей</button>
     </div>
-    <div class="card turret-card">
+    <div class="card p2only turret-card">
       <h3>🧽 Пробитие турелей — ур. <span id="turretPierceLvl">1</span></h3>
       <div class="info">Пробитие турелей: <b id="turretPierceVal2">1</b> из 7</div>
       <button class="buy" id="buyTurretPierce">Улучшить пробитие турелей</button>
     </div>
-    <div class="card">
+    <div class="card p2only">
       <h3>🚚 Вместимость «Лёвы» — <span id="seatsLvl">6</span> мест</h3>
       <div class="info">Сколько отбеленных влезает в грузовичок за одну поездку на СВО.</div>
       <button class="buy" id="buySeats">Добавить мест</button>
     </div>
-    <div class="card">
+    <div class="card p2only">
       <h3>⏱ Скорость «Лёвы» — ур. <span id="speedLvl">1</span></h3>
       <div class="info">Кулдаун поездок: <b id="cdVal">3м</b> → меньше.</div>
       <button class="buy" id="buySpeed">Улучшить скорость</button>
@@ -880,10 +897,20 @@ function renderBase() {
     slavesHtml += `<span class="slave">🧍🏿${hat ? `<span class="hat">${hat}</span>` : ""}</span>`;
   }
   $("slavesRow").innerHTML = slavesHtml + (S.slaves > count ? `<span class="more"> +${S.slaves - count}</span>` : "");
-  // скин палки: курсорная палка и иконка
-  const skinClass = "stick-skin skin-" + S.cos.stick;
-  $("cursorStick").className = skinClass;
-  $("stickIcon").className = skinClass;
+  // курсор: палка (часть 1) или щётка (часть 2)
+  const cs = $("cursorStick");
+  const si = $("stickIcon");
+  if (S.part === 2) {
+    cs.className = "cursor-brush skin-" + S.cos.brush;
+    cs.textContent = "🖌";
+    si.className = "brush-icon skin-" + S.cos.brush;
+    si.textContent = "🖌";
+  } else {
+    cs.className = "stick-skin skin-" + S.cos.stick;
+    cs.textContent = "";
+    si.className = "stick-skin skin-" + S.cos.stick;
+    si.textContent = "";
+  }
   $("autoToggle").classList.toggle("on", S.auto);
   $("autoLabel").textContent = S.auto ? "вкл" : "выкл";
   // рама портрета
@@ -1107,9 +1134,17 @@ function startPart(p) {
   negs.forEach(n => n.el.remove());
   negs = []; spawnAcc = 0;
   renderBase(); renderTop(); save();
+  window.scrollTo({ top: 0 });
 }
 $("spPart1").onclick = () => startPart(1);
 $("spPart2").onclick = () => startPart(2);
+
+/* Кнопка «Меню» — возврат к выбору части (прогресс сохраняется) */
+$("menuBtn").onclick = () => {
+  document.body.classList.remove("started", "mode2");
+  $("cursorStick").style.display = "none";
+  renderBase();
+};
 
 /* ============================ СТАРТ ============================ */
 initShopLabels();
