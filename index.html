@@ -218,6 +218,47 @@
   .squad-row .more { color: #a89878; font-size: 15px; }
   .send-btn { max-width: 300px; width: 100%; background: #2e5a2e; font-weight: 700; padding: 12px; }
   .send-btn:hover:not(:disabled) { background: #3d7a3d; }
+  .autosend-btn { max-width: 300px; width: 100%; margin-top: 8px; background: #1f3a5a; }
+  .autosend-btn:hover:not(:disabled) { background: #2e5480; }
+  .autosend-btn.owned { background: #2e5a2e; opacity: 1; }
+
+  /* ===== Тема части 2: ледяной синий ===== */
+  body.mode2 { background: linear-gradient(180deg, #0a141e, #10283a 40%, #0a141e); color: #dcedf5; }
+  body.mode2 .topbar { background: rgba(5, 13, 20, .92); border-bottom-color: #1f4a6b; }
+  body.mode2 .topbar .poe { color: #7fd4ff; }
+  body.mode2 .topbar .poe small { color: #6f93a8; }
+  body.mode2 .topbar .stat { color: #a8c6d6; }
+  body.mode2 button { background: #1c3a54; color: #dcedf5; }
+  body.mode2 button:hover:not(:disabled) { background: #2a5274; }
+  body.mode2 .base-panel { background: linear-gradient(180deg, #14293c, #0e1c2b); border-color: #2a5274; }
+  body.mode2 .base-panel h2 { color: #7fd4ff; }
+  body.mode2 .base-panel .sub { color: #7fa3b8; }
+  body.mode2 .card { background: #122536; border-color: #2a5274; }
+  body.mode2 .card h3 { color: #9fd8ff; }
+  body.mode2 .card .info { color: #7fa3b8; }
+  body.mode2 .card .info b { color: #dcedf5; }
+  body.mode2 .card.turret-card { border-color: #1f6b8a; }
+  body.mode2 .buy { background: #1f5a2e; }
+  body.mode2 .buy:hover:not(:disabled) { background: #2b7a40; }
+  body.mode2 .belt { border-color: #2a5274; }
+  body.mode2 .belt-label { color: #7fa3b8; }
+  body.mode2 .turret-row { color: #7fa3b8; }
+  body.mode2 .truck-panel h3 { color: #9fd8ff; }
+  body.mode2 .truck-panel .truck-info { color: #7fa3b8; }
+  body.mode2 .truck-panel { border-top-color: #2a5274; }
+  body.mode2 .squad-row .more { color: #7fa3b8; }
+  body.mode2 .slaves-row .more { color: #7fa3b8; }
+  body.mode2 .menu-btn { background: #122536; border-color: #2a5274; }
+  body.mode2 .menu-btn:hover:not(:disabled) { background: #1c3a54; }
+  body.mode2 .shop-btn { background: #14293c; border-color: #2a5274; }
+  body.mode2 .cos-item { background: #0e1c2b; border-color: #2a5274; }
+  body.mode2 .cos-item.active { border-color: #7fd4ff; }
+  body.mode2 .cos-item h4 { color: #9fd8ff; }
+  body.mode2 .cos-item .desc { color: #7fa3b8; }
+  body.mode2 .toast { background: #14293c; border-color: #7fd4ff; color: #dcedf5; }
+  body.mode2 .bonus-badge.bath { background: #7fd4ff; color: #0a141e; }
+  body.mode2 footer { color: #4f7186; }
+  body.mode2 .reset-btn { color: #4f7186; }
   .truck-skinned { display: inline-block; }
   .truck-skinned.skin-gold { filter: sepia(1) saturate(4) hue-rotate(5deg); }
   .truck-skinned.skin-blood { filter: hue-rotate(-60deg) saturate(2); }
@@ -316,7 +357,7 @@
 
 <div class="topbar">
   <div class="poe" id="poeCount">💩 0 <small>говна</small></div>
-  <div class="stat" id="statDps">⚔ DPS: 0</div>
+  <div class="stat p1only" id="statDps">⚔ DPS: 0</div>
   <div class="stat p1only" id="statClick">🪵 Урон палки: 10</div>
   <div class="stat p2only" id="statBrush">🖌 Щётка: 15 (пробитие 1)</div>
   <div class="stat" style="display:flex;align-items:center"><span id="stickIcon" class="stick-skin skin-wood"></span></div>
@@ -362,8 +403,8 @@
       <div class="bath-sub">Клик по ванне: «Просветлён водой» — урон щётки ×2 на 15с, кулдаун 20с</div>
     </div>
 
-    <div class="sub" style="margin-top:6px">🪓 Рабы (<span id="slaveCount">1</span>) — избиют негров автоматически</div>
-    <div class="slaves-row" id="slavesRow"></div>
+    <div class="sub p1only" style="margin-top:6px">🪓 Рабы (<span id="slaveCount">1</span>) — избиют негров автоматически</div>
+    <div class="slaves-row p1only" id="slavesRow"></div>
 
     <!-- Грузовичок Лёва (часть 2) -->
     <div class="p2only truck-panel">
@@ -371,26 +412,27 @@
       <div class="truck-info">Отбеленные 👨🏼 ждут отправки на СВО. Кулдаун: <span id="truckCdLabel">3м</span></div>
       <div class="squad-row" id="squadRow"></div>
       <button class="buy send-btn" id="sendTruck">🚚 Отправить на СВО</button>
+      <button class="buy autosend-btn" id="buyAutoSend">🤖 Автоотправка — 💩 100000</button>
     </div>
   </div>
 
   <div class="upg-grid">
-    <div class="card">
+    <div class="card p1only">
       <h3>🪵 Палка — ур. <span id="stickLvl">1</span></h3>
       <div class="info">Урон палки: <b id="stickDmg">10</b><br>Служебная палка для личного избиения.</div>
       <button class="buy" id="buyStick">Улучшить палку</button>
     </div>
-    <div class="card">
+    <div class="card p1only">
       <h3>👨🏿‍🦼 Негра-раб — ур. <span id="slaveLvl">1</span></h3>
       <div class="info">Сила раба: <b id="slaveDmg">4</b>/сек за каждого<br>Рабы themselves бьют своих.</div>
       <button class="buy" id="buySlaveLvl">Улучшить раба</button>
     </div>
-    <div class="card">
+    <div class="card p1only">
       <h3>➕ Нанять раба</h3>
       <div class="info">Каждый раб сам бьёт негров на конвейере.<br>Автоматизация избиений.</div>
       <button class="buy" id="buySlave">Набрать (+1 раб)</button>
     </div>
-    <div class="card auto-card">
+    <div class="card auto-card p1only">
       <h3>🤖 Автоматизация</h3>
       <div class="info">Рабы бьют негров на конвейере.<br>Выключи — бей сам палкой.</div>
       <div class="switch">
@@ -400,7 +442,7 @@
     </div>
     <div class="card">
       <h3>🏰 База — ур. <span id="baseLvl2">1</span></h3>
-      <div class="info">Каждый уровень базы: <b>+50%</b> ко всему говну.<br>В центре — портрет Нагеева.<br><span class="p2only">В части 2 враги сложнее: ХП↑ и выше загрязнение.</span></div>
+      <div class="info">Каждый уровень базы: <b>+50%</b> ко всему говну.<span class="p2only"> В части 2 враги сложнее: ХП↑ и выше загрязнение.</span></div>
       <button class="buy" id="buyBase">Прокачать базу</button>
     </div>
 
@@ -447,14 +489,14 @@
 <div class="shop-zone">
   <button class="shop-btn" id="shopToggle">🛍 Магазин косметики</button>
   <div class="shop-grid" id="shopGrid" hidden>
-    <div class="cos-item" data-kind="stick">
+    <div class="cos-item p1only" data-kind="stick">
       <h4>🪵 Скины палки</h4>
       <div class="desc">Меняет цвет палки. Только для понтов.</div>
       <button class="buy" data-cos="stick:wood">Деревянная — надета</button>
       <button class="buy" data-cos="stick:gold">Золотая — 25K</button>
       <button class="buy" data-cos="stick:demon">Демоническая — 1M</button>
     </div>
-    <div class="cos-item" data-kind="hat">
+    <div class="cos-item p1only" data-kind="hat">
       <h4>🎩 Шляпа рабу</h4>
       <div class="desc">Аристократический стиль работы.</div>
       <button class="buy" data-cos="hat:none">Без шляпы</button>
@@ -518,7 +560,7 @@ const DEF = {
   // Часть 2
   brushDmgLvl: 1, brushPierceLvl: 1,
   turrets: 0, turretDmgLvl: 1, turretPierceLvl: 1,
-  truckSeats: 6, truckSpeedLvl: 1,
+  truckSeats: 6, truckSpeedLvl: 1, autoSend: false,
   squad: [], sent: 0,
   cos: { stick: "wood", hat: "none", frame: "none", belt: "grey", brush: "wood", truck: "grey", turret: "steel" },
 };
@@ -563,7 +605,7 @@ const bathActive = () => Date.now() < bathEnd;
 const brushDmgEff = () => brushDmg() * (bathActive() ? 2 : 1);
 const turretDmg = () => Math.round(8 * Math.pow(1.25, S.turretDmgLvl - 1));
 const turretPierce = () => S.turretPierceLvl;
-const sendReward = (hp) => Math.max(1, Math.round(hp * 2 * baseMult() * (moneyActive() ? 2 : 1)));
+const sendReward = (hp) => Math.max(1, Math.round(hp * 2 * baseMult()));
 const truckCdMs = () => Math.max(30000, 180000 * Math.pow(0.85, S.truckSpeedLvl - 1));
 const costBrushDmg = () => Math.round(120 * Math.pow(1.5, S.brushDmgLvl - 1));
 const costBrushPierce = () => Math.round(300 * Math.pow(1.9, S.brushPierceLvl - 1));
@@ -572,6 +614,7 @@ const costTurretDmg = () => Math.round(700 * Math.pow(1.5, S.turretDmgLvl - 1));
 const costTurretPierce = () => Math.round(1400 * Math.pow(2.0, S.turretPierceLvl - 1));
 const costSeats = () => Math.round(12000 * Math.pow(1.7, S.truckSeats - 6));
 const costSpeed = () => Math.round(9000 * Math.pow(1.6, S.truckSpeedLvl - 1));
+const AUTOSEND_PRICE = 100000;
 
 const COS_PRICE = {
   "stick:gold": 25000, "stick:demon": 1000000,
@@ -597,10 +640,10 @@ const DIRTS = [
 const dirtName = (d) => DIRTS[Math.min(7, Math.max(1, d))].name;
 
 /* Уровень базы → уровень загрязнения врагов (часть 2)
-   ур.1: лёгкие · ур.2: лёгкие с HP↑ + иногда средние (чуть слабее) · и т.д. */
+   ур.1: лёгкие · ур.2: лёгкие с HP↑ + иногда средние · ур.3: средние + иногда тяжёлые · и т.д. */
 function pickDirt() {
-  const main = Math.min(7, S.baseLvl);
-  if (S.baseLvl >= 2 && Math.random() < 0.25) return Math.max(1, main - 1);
+  const main = Math.min(7, Math.max(1, S.baseLvl - 1));
+  if (S.baseLvl >= 2 && Math.random() < 0.25) return Math.min(7, main + 1);
   return main;
 }
 const negHp2 = (dirt) => Math.round(
@@ -655,6 +698,10 @@ function spawnNeg() {
     const n = negs.find(n => n.el === el);
     if (!n) return;
     const pierce = S.part === 2 ? brushPierce() : Infinity;
+    if (n.whitened) {
+      showDmg(n.el, "🧼 уже отбелен");
+      return;
+    }
     if (pierce < n.dirt) {
       showDmg(n.el, "🛡 не пробивает");
       return;
@@ -671,6 +718,7 @@ function spawnNeg() {
 }
 
 function hitNeg(n, dmg) {
+  if (n.whitened) return; // уже отбелен — едет дальше
   n.hp -= dmg;
   n.el.classList.add("hit");
   setTimeout(() => n.el.classList.remove("hit"), 90);
@@ -678,7 +726,7 @@ function hitNeg(n, dmg) {
   n.el.querySelector(".hpnum").textContent = Math.max(0, Math.ceil(n.hp));
   if (n.hp <= 0) {
     if (S.part === 2) {
-      whitenNeg(n);           // отбелен → в отряд ожидания
+      whitenNeg(n);           // отбелен → 👨🏼, продолжает ехать по конвейеру
     } else {
       n.el.classList.add("dead");
       S.beaten++;
@@ -689,15 +737,19 @@ function hitNeg(n, dmg) {
   }
 }
 
-/* Отбелен: 👨🏿 → 👨🏼, ждёт грузовичок «Лёва» */
+/* Отбелен: 👨🏿 → 👨🏼, продолжает ехать по конвейеру и ждёт грузовичок «Лёва» */
 function whitenNeg(n) {
-  n.el.classList.add("dead");
+  if (n.whitened) return;
+  n.whitened = true;
   n.el.querySelector(".body").textContent = "👨🏼";
+  const dirtBadge = n.el.querySelector(".dirt");
+  if (dirtBadge) dirtBadge.remove();
+  const hpbar = n.el.querySelector(".hpbar");
+  if (hpbar) hpbar.style.visibility = "hidden";
+  n.el.querySelector(".hpnum").textContent = "🧼 чистый";
   S.beaten++;
   S.squad.push(n.maxHp);
   if (S.squad.length > 99) S.squad.shift();
-  setTimeout(() => n.el.remove(), 360);
-  negs = negs.filter(x => x.el !== n.el);
   renderBase();
 }
 
@@ -710,10 +762,10 @@ function showDmg(el, dmg) {
   setTimeout(() => d.remove(), 700);
 }
 
-/* Рабы бьют негров автоматически: цель — негр с наименьшим HP */
+/* Рабы бьют негров автоматически (только часть 1): цель — негр с наименьшим HP */
 let autoAcc = 0;
 function slaveAttack(dt) {
-  if (!S.auto || negs.length === 0) return;
+  if (S.part !== 1 || !S.auto || negs.length === 0) return;
   autoAcc += dpsEff() * (dt / 1000);
   if (autoAcc < 1) return;
   // цель: негр с наименьшим HP (при равенстве — самый левый)
@@ -733,6 +785,7 @@ function turretAttack(dt) {
   let shots = S.turrets;
   for (const n of [...negs]) {
     if (shots <= 0) break;
+    if (n.whitened) continue;                // уже отбелен — не стреляем
     if (turretPierce() < n.dirt) continue;   // не пробивает загрязнение
     const dmg = Math.min(turretDmg(), n.hp);
     n.hp -= dmg;
@@ -768,6 +821,8 @@ setInterval(() => {
   moveNegs(dt);
   slaveAttack(dt);
   turretAttack(dt);
+  // автоотправка грузовичка (часть 2)
+  if (S.part === 2 && S.autoSend && S.squad.length && Date.now() >= truckReady) doSend();
   renderTop();
 }, 50);
 
@@ -839,12 +894,23 @@ function renderTop() {
       sb.textContent = "🚚 Отправить на СВО (" + S.squad.length + " шт. × " + S.truckSeats + " мест)";
       sb.disabled = S.squad.length === 0;
     }
+    // кнопка автоотправки
+    const ab = $("buyAutoSend");
+    if (S.autoSend) {
+      ab.classList.add("owned");
+      ab.textContent = "🤖 Автоотправка: вкл";
+      ab.disabled = true;
+    } else {
+      ab.textContent = "🤖 Автоотправка — 💩 " + fmt(AUTOSEND_PRICE);
+      ab.disabled = S.poe < AUTOSEND_PRICE;
+    }
   }
 
   const slot = $("bonusSlot");
   let badges = "";
-  if (moneyActive()) badges += `<span class="bonus-badge">👅 ×2 говно — ${Math.ceil((moneyEnd - Date.now()) / 1000)}с</span> `;
-  if (dmgActive()) badges += `<span class="bonus-badge">🖼 ×2 урон — ${Math.ceil((dmgEnd - Date.now()) / 1000)}с</span> `;
+  // баффы Нагеева — только часть 1 (во второй части его нет)
+  if (S.part !== 2 && moneyActive()) badges += `<span class="bonus-badge">👅 ×2 говно — ${Math.ceil((moneyEnd - Date.now()) / 1000)}с</span> `;
+  if (S.part !== 2 && dmgActive()) badges += `<span class="bonus-badge">🖼 ×2 урон — ${Math.ceil((dmgEnd - Date.now()) / 1000)}с</span> `;
   if (bathActive()) badges += `<span class="bonus-badge bath">🛁 ×2 щётка — ${Math.ceil((bathEnd - Date.now()) / 1000)}с</span>`;
   if (badges) slot.innerHTML = badges;
   else if (slot.firstChild) slot.innerHTML = "";
@@ -968,7 +1034,7 @@ function renderBase() {
   });
 }
 
-function pickDirtTierLabel() { return Math.min(7, S.baseLvl); }
+function pickDirtTierLabel() { return Math.min(7, Math.max(1, S.baseLvl - 1)); }
 function fmtSecs(s) {
   if (s < 60) return s + "с";
   return Math.floor(s / 60) + "м" + (s % 60 ? " " + (s % 60) + "с" : "");
@@ -997,10 +1063,18 @@ $("buyTurretPierce").onclick = () => { if (S.poe >= costTurretPierce()) { S.poe 
 $("buySeats").onclick = () => { if (S.poe >= costSeats()) { S.poe -= costSeats(); S.truckSeats++; renderBase(); save(); } };
 $("buySpeed").onclick = () => { if (S.poe >= costSpeed()) { S.poe -= costSpeed(); S.truckSpeedLvl++; renderBase(); save(); } };
 
-$("sendTruck").onclick = () => {
+$("buyAutoSend").onclick = () => {
+  if (S.autoSend || S.poe < AUTOSEND_PRICE) return;
+  S.poe -= AUTOSEND_PRICE;
+  S.autoSend = true;
+  toast("🤖 Автоотправка активирована — «Лёва» возит отбеленных на СВО сам!");
+  renderBase(); save();
+};
+
+function doSend() {
   const now = Date.now();
-  if (now < truckReady) return;
-  if (S.squad.length === 0) { toast("👨🏼 Отряд пуст — отбеливай негров на конвейере!"); return; }
+  if (now < truckReady) return false;
+  if (S.squad.length === 0) { toast("👨🏼 Отряд пуст — отбеливай негров на конвейере!"); return false; }
   const take = Math.min(S.truckSeats, S.squad.length);
   const taken = S.squad.splice(0, take);
   const money = taken.reduce((a, hp) => a + sendReward(hp), 0);
@@ -1009,7 +1083,9 @@ $("sendTruck").onclick = () => {
   truckReady = now + truckCdMs();
   toast(`🚚 «Лёва» отправил ${take} на СВО: +💩 ${fmt(money)}`);
   renderBase(); save();
-};
+  return true;
+}
+$("sendTruck").onclick = () => doSend();
 
 $("bathBtn").onclick = () => {
   const now = Date.now();
